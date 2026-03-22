@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REBEL-OS 3.0 | Garras Blancas Central</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root { --win-gray: #c0c0c0; --win-blue: #000080; --desktop-teal: #008080; }
+        body, html { margin: 0; padding: 0; height: 100%; background: var(--desktop-teal); font-family: 'Tahoma', sans-serif; overflow: hidden; }
+
+        /* --- PANTALLA CARGA --- */
+        #boot { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; color: #0f0; font-family: 'VT323'; padding: 40px; z-index: 1000; box-sizing: border-box; }
+        #bar-cont { width: 300px; height: 20px; border: 2px solid #0f0; margin-top: 20px; }
+        #bar { width: 0%; height: 100%; background: #0f0; }
+
+        /* --- LOGIN --- */
+        #login { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 900; display: none; align-items: center; justify-content: center; }
+
+        /* --- VENTANAS --- */
+        .window { position: absolute; background: var(--win-gray); border: 2px solid; border-color: #fff #0a0a0a #0a0a0a #fff; padding: 2px; display: none; min-width: 250px; z-index: 10; box-shadow: 4px 4px 0px #000; }
+        .title-bar { background: var(--win-blue); color: #fff; padding: 3px 8px; font-weight: bold; display: flex; justify-content: space-between; cursor: move; }
+        .win-content { background: #fff; border: 1px solid #000; margin: 2px; padding: 10px; }
+        
+        /* --- ESCRITORIO --- */
+        #desktop { display: none; width: 100%; height: calc(100% - 35px); padding: 20px; box-sizing: border-box; }
+        .icon { width: 70px; text-align: center; color: #fff; cursor: pointer; margin-bottom: 20px; }
+        .icon img { width: 45px; }
+        .icon span { display: block; font-size: 12px; background: rgba(0,0,0,0.5); margin-top: 5px; }
+
+        /* --- APPS --- */
+        textarea, input { width: 100%; border: 2px solid; border-color: #000 #fff #fff #000; font-family: monospace; box-sizing: border-box; }
+        .btn { background: var(--win-gray); border: 2px solid; border-color: #fff #000 #000 #fff; cursor: pointer; padding: 4px 10px; font-weight: bold; }
+        .taskbar { position: absolute; bottom: 0; width: 100%; height: 35px; background: var(--win-gray); border-top: 2px solid #fff; display: flex; align-items: center; padding: 0 5px; z-index: 1000; }
+    </style>
+</head>
+<body onload="boot()">
+
+    <div id="boot">
+        <div>REBEL-OS v3.0 [BUILD 2026]</div>
+        <div>SISTEMA: GARRAS BLANCAS KERNEL</div>
+        <div>VERIFICANDO BÚNKER... OK</div>
+        <div id="bar-cont"><div id="bar"></div></div>
+        <div id="perc">0%</div>
+    </div>
+
+    <div id="login">
+        <div class="window" style="display:block; position: static; transform: none; width: 280px;">
+            <div class="title-bar"><span>Acceso REBEL-OS</span></div>
+            <div class="win-content" style="text-align:center;">
+                <p>Usuario: <strong>Saul</strong></p>
+                <input type="password" id="pass" placeholder="Contraseña">
+                <button class="btn" style="margin-top:10px;" onclick="acceder()">ENTRAR</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="desktop">
+        <div class="icon" onclick="openW('w-code')"><img src="https://cdn-icons-png.flaticon.com/512/2920/2920244.png"><span>Codificador</span></div>
+        <div class="icon" onclick="openW('w-files')"><img src="https://cdn-icons-png.flaticon.com/512/2965/2965335.png"><span>Archivos</span></div>
+        <div class="icon" onclick="openW('w-notes')"><img src="https://cdn-icons-png.flaticon.com/512/3209/3209265.png"><span>Notas</span></div>
+    </div>
+
+    <div class="window" id="w-code" style="width: 400px; top: 50px; left: 50px;">
+        <div class="title-bar" onmousedown="drag(event, 'w-code')"><span>Rebel Code Editor</span><button onclick="closeW('w-code')">X</button></div>
+        <div class="win-content">
+            <textarea id="code" style="height: 150px; background: #000; color: #0f0;"></textarea>
+            <button class="btn" onclick="alert('Código inyectado en el búnker')">COMPILAR</button>
+        </div>
+    </div>
+
+    <div class="window" id="w-files" style="width: 300px; top: 100px; left: 100px;">
+        <div class="title-bar" onmousedown="drag(event, 'w-files')"><span>Bunker Explorer</span><button onclick="closeW('w-files')">X</button></div>
+        <div class="win-content">
+            <div style="cursor:pointer" onclick="alert('Acceso a cámaras offline')">📁 Camaras_Seguridad</div>
+            <div style="cursor:pointer" onclick="alert('Plano del búnker v2')">📄 mapa_secreto.txt</div>
+        </div>
+    </div>
+
+    <div class="window" id="w-notes" style="width: 250px; top: 150px; left: 150px;">
+        <div class="title-bar" onmousedown="drag(event, 'w-notes')"><span>Notas Rebeldes</span><button onclick="closeW('w-notes')">X</button></div>
+        <div class="win-content"><textarea style="height: 100px;"></textarea></div>
+    </div>
+
+    <div class="taskbar"><button class="btn">Inicio</button></div>
+
+    <script>
+        function boot(){
+            let b=document.getElementById('bar'), p=document.getElementById('perc'), a=0;
+            let i=setInterval(()=>{
+                a+=2; b.style.width=a+"%"; p.innerText=a+"%";
+                if(a>=100){ clearInterval(i); document.getElementById('boot').style.display='none'; document.getElementById('login').style.display='flex'; }
+            },50);
+        }
+        function acceder(){
+            if(document.getElementById('pass').value === "Garras2026"){
+                document.getElementById('login').style.display='none'; document.getElementById('desktop').style.display='block';
+            } else { alert("ERROR DE PASSWORD"); }
+        }
+        function openW(id){ document.getElementById(id).style.display='block'; }
+        function closeW(id){ document.getElementById(id).style.display='none'; }
+        
+        let d=null, ox, oy, wx, wy;
+        function drag(e, id){
+            d=document.getElementById(id); ox=e.clientX; oy=e.clientY; wx=d.offsetLeft; wy=d.offsetTop;
+            document.onmousemove=(ev)=>{ d.style.left=(wx+ev.clientX-ox)+'px'; d.style.top=(wy+ev.clientY-oy)+'px'; };
+            document.onmouseup=()=>{ document.onmousemove=null; d=null; };
+        }
+    </script>
+</body>
+</html>
