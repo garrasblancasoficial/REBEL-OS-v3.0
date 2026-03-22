@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REBEL-OS 4.0 | AI INTEGRATION</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --win-gray: #c0c0c0; 
+            --win-blue: #000080; 
+            --win-border-light: #ffffff;
+            --win-border-dark: #808080;
+            --desktop-teal: #008080; 
+        }
+        body, html { margin: 0; padding: 0; height: 100%; background: var(--desktop-teal); font-family: 'Tahoma', sans-serif; overflow: hidden; }
+
+        /* --- TEXTURAS DE VENTANAS (BISELADO REAL) --- */
+        .window { 
+            position: absolute; background: var(--win-gray); 
+            border: 2px solid; border-color: var(--win-border-light) #000 #000 var(--win-border-light);
+            padding: 3px; display: none; min-width: 300px; z-index: 10;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+        }
+        .title-bar { 
+            background: linear-gradient(90deg, var(--win-blue), #1084d0); color: #fff; 
+            padding: 3px 8px; font-weight: bold; display: flex; justify-content: space-between; cursor: move;
+        }
+        .win-content { 
+            background: #fff; border: 2px solid; border-color: var(--win-border-dark) #fff #fff var(--win-border-dark);
+            margin: 2px; padding: 10px; font-size: 13px;
+        }
+
+        /* --- PANTALLA CARGA --- */
+        #boot { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; color: #0f0; font-family: 'VT323'; padding: 40px; z-index: 5000; }
+        #bar-cont { width: 300px; height: 15px; border: 1px solid #0f0; margin: 20px 0; }
+        #bar { width: 0%; height: 100%; background: #0f0; }
+
+        /* --- REBEL AI CHAT --- */
+        #ai-chat { height: 150px; background: #f0f0f0; overflow-y: auto; border: 1px solid #000; padding: 5px; margin-bottom: 5px; font-family: 'Share Tech Mono', monospace; }
+        .ai-msg { color: #000080; font-weight: bold; }
+
+        /* --- ESCRITORIO --- */
+        #desktop { display: none; width: 100%; height: calc(100% - 35px); padding: 20px; }
+        .icon { width: 80px; text-align: center; color: #fff; cursor: pointer; margin-bottom: 25px; text-shadow: 1px 1px #000; }
+        .icon img { width: 48px; filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.5)); }
+
+        /* --- BARRA TAREAS --- */
+        .taskbar { 
+            position: absolute; bottom: 0; width: 100%; height: 35px; background: var(--win-gray); 
+            border-top: 2px solid #fff; display: flex; align-items: center; padding: 0 5px; z-index: 4000;
+        }
+        .start-btn { font-weight: bold; background: var(--win-gray); border: 2px solid; border-color: #fff #000 #000 #fff; padding: 2px 10px; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+    </style>
+</head>
+<body onload="boot()">
+
+    <div id="boot">
+        <div>REBEL-OS [VERSION 4.0.IA]</div>
+        <div>INICIANDO NUCLEO DE INTELIGENCIA...</div>
+        <div id="bar-cont"><div id="bar"></div></div>
+        <div id="perc">0%</div>
+    </div>
+
+    <div id="desktop">
+        <div class="icon" onclick="openW('w-ai')"><img src="https://cdn-icons-png.flaticon.com/512/2103/2103633.png"><span>Rebel AI</span></div>
+        <div class="icon" onclick="openW('w-code')"><img src="https://cdn-icons-png.flaticon.com/512/2920/2920244.png"><span>Lab_IA</span></div>
+        <div class="icon" onclick="openW('w-files')"><img src="https://cdn-icons-png.flaticon.com/512/2965/2965335.png"><span>Archivos</span></div>
+    </div>
+
+    <div class="window" id="w-ai" style="width: 350px; top: 50px; left: 100px;">
+        <div class="title-bar" onmousedown="drag(event, 'w-ai')"><span>Asistente Rebel AI</span><button onclick="closeW('w-ai')">X</button></div>
+        <div class="win-content">
+            <div id="ai-chat">
+                <div class="ai-msg">REBEL-AI: Hola Comandante Saúl. Estoy listo para procesar código. ¿Qué protocolo activamos?</div>
+            </div>
+            <input type="text" id="ai-input" placeholder="Pregunta algo..." onkeypress="checkAI(event)">
+        </div>
+    </div>
+
+    <div class="window" id="w-code" style="width: 450px; top: 100px; left: 300px;">
+        <div class="title-bar" onmousedown="drag(event, 'w-code')"><span>Manipulación de Código Fuente</span><button onclick="closeW('w-code')">X</button></div>
+        <div class="win-content">
+            <div style="background:#000; padding:10px;">
+                <code style="color:#0f0;">// Inicializando red neuronal...<br>
+                var brain = new RebelAI.NeuralNetwork();<br>
+                brain.train(data_bunker);</code>
+            </div>
+            <textarea id="code-box" style="width:100%; height:100px; margin-top:10px;" placeholder="Escribe aquí tu algoritmo de IA..."></textarea>
+            <button style="margin-top:5px;" onclick="inyectar()">INYECTAR CÓDIGO</button>
+        </div>
+    </div>
+
+    <div class="taskbar">
+        <div class="start-btn"><img src="https://cdn-icons-png.flaticon.com/512/2267/2267718.png" width="16"> Inicio</div>
+        <div style="margin-left:auto; font-size:12px; padding-right:10px;" id="clock">12:00 PM</div>
+    </div>
+
+    <script>
+        function boot(){
+            let b=document.getElementById('bar'), p=document.getElementById('perc'), a=0;
+            let i=setInterval(()=>{
+                a+=3; b.style.width=a+"%"; p.innerText=a+"%";
+                if(a>=100){ clearInterval(i); document.getElementById('boot').style.display='none'; document.getElementById('desktop').style.display='block'; openW('w-ai'); }
+            },40);
+            actualizarReloj();
+        }
+
+        function checkAI(e) {
+            if(e.key === "Enter") {
+                let input = document.getElementById('ai-input');
+                let chat = document.getElementById('ai-chat');
+                chat.innerHTML += `<div>> ${input.value}</div>`;
+                
+                // RESPUESTAS DE LA IA
+                let res = "REBEL-AI: Procesando comando...";
+                if(input.value.includes("hola")) res = "REBEL-AI: Saludos, Saúl. Sistemas al 100%.";
+                if(input.value.includes("bunker")) res = "REBEL-AI: El búnker está blindado. Los códigos de acceso están seguros.";
+                if(input.value.includes("codigo")) res = "REBEL-AI: Sugiero usar una red neuronal de 5 capas para el Laboratorio.";
+                
+                setTimeout(() => { chat.innerHTML += `<div class="ai-msg">${res}</div>`; chat.scrollTop = chat.scrollHeight; }, 500);
+                input.value = "";
+            }
+        }
+
+        function inyectar() { alert("ALGORITMO DE IA CARGADO EXITOSAMENTE."); }
+        function openW(id){ document.getElementById(id).style.display='block'; }
+        function closeW(id){ document.getElementById(id).style.display='none'; }
+        function actualizarReloj() {
+            let d = new Date(); document.getElementById('clock').innerText = d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            setTimeout(actualizarReloj, 60000);
+        }
+
+        let cur=null, ox, oy, wx, wy;
+        function drag(e, id){
+            cur=document.getElementById(id); ox=e.clientX; oy=e.clientY; wx=cur.offsetLeft; wy=cur.offsetTop;
+            document.onmousemove=(ev)=>{ cur.style.left=(wx+ev.clientX-ox)+'px'; cur.style.top=(wy+ev.clientY-oy)+'px'; };
+            document.onmouseup=()=>{ document.onmousemove=null; cur=null; };
+        }
+    </script>
+</body>
+</html>
